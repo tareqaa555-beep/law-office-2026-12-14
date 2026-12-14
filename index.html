@@ -123,7 +123,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .bell svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgba(27, 36, 50, .25)); }
 /* v11: header row = photo (right), title, then search and bell (left) */
 .hd-row { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; min-width: 0; }
-.welcome { margin: 0 auto; max-width: 1120px; width: 100%; box-sizing: border-box; padding: 10px 16px 0; font-size: 16px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.welcome { margin: 0 auto; max-width: 1120px; width: 100%; box-sizing: border-box; padding: 10px 16px 0; font-size: 16px; font-weight: 700; color: var(--ink); white-space: normal; }
 /* the slot in the phone bar where the round + sits; only shown for manager and lawyer, as wide as the + itself */
 .nav-gap { flex: 0 0 48px; width: 48px; min-width: 48px; }
 /* v17: with the round + on the phone bar, the two items right of the + are wider so the + sits exactly on the bar's centre; without it all items are equal */
@@ -140,10 +140,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tabbar .nbadge { top: 2px; inset-inline-end: calc(50% - 30px); }
 
 .sample {
+  display: flex; align-items: center; gap: 8px;
   background: var(--sample-bg); border-bottom: 1px dashed var(--sample-line);
-  padding: 8px 16px; font-size: 14px;
+  padding-block: 4px; padding-inline: 8px 12px; font-size: 13px; line-height: 1.5;
 }
+.sample[hidden] { display: none !important; }
+.sample-t { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sample strong { font-weight: 700; }
+.sample-x {
+  flex: 0 0 auto; width: 36px; height: 36px; min-height: 36px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--warn); font: inherit; font-size: 20px; line-height: 1; cursor: pointer;
+}
 .rolenote {
   font-size: 14px; color: var(--muted); background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--r); padding: 10px 12px; margin: 0 0 14px;
@@ -582,7 +589,7 @@ fieldset { min-width: 0; }
 .hsearch { margin: 0; flex: 1 1 100%; display: flex; justify-content: flex-end; }
 .hsearch input { min-height: 44px; min-width: 0; width: 100%; max-width: 420px; border-radius: 999px; padding: 6px 14px; }
 button.bell { padding: 0; cursor: pointer; font: inherit; }
-.avatar-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); min-height: 44px; min-width: 44px; }
+.avatar-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); min-height: 44px; min-width: 44px; flex: 0 0 auto; }
 .avatar {
   width: 40px; height: 40px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
   display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex: 0 0 auto;
@@ -632,6 +639,12 @@ svg.ico { width: 18px; height: 18px; flex: none; vertical-align: -3px; fill: non
 .ai-fab[hidden] { display: none !important; }
 @media (min-width: 1200px) { .ai-fab { bottom: 20px; inset-inline-end: 24px; } }
 @media (max-width: 389px) { .ai-fab { bottom: 152px; } }
+/* Demo-readiness: compact round assistant button on phones so it stops covering page actions */
+@media (max-width: 899px) {
+  .ai-fab { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; justify-content: center; inset-inline-end: 12px; }
+  .ai-fab span { display: none; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .tile.doc { background: var(--surface); }
 .draft-tag { display: inline-block; background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 14px; }
 .asst-tasks { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
@@ -703,7 +716,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
 </header>
 <p class="welcome" id="welcome" aria-live="polite"></p>
 
-<div class="sample"><strong>بيانات تجريبية للعرض.</strong> الأسماء والأرقام والمحاكم والأسعار كلها وهمية. ما تضيفه هنا يبقى في هذه الصفحة فقط حتى تُعاد تحميلها.</div>
+<div class="sample" id="sample-bar"><span class="sample-t"><strong>بيانات تجريبية للعرض.</strong> الأسماء والأرقام والمحاكم والأسعار كلها وهمية، وما تضيفه يُحفظ على هذا الجهاز فقط.</span><button type="button" class="sample-x" id="sample-x" aria-label="إخفاء شريط البيانات التجريبية">×</button></div>
 
 <div class="netbar" id="netbar" hidden>
   <span class="netbar-t"><span class="pill ok" id="net-pill">متصل</span><span id="net-text" role="status">التغييرات تُحفظ مباشرة. الطابور فارغ.</span></span>
@@ -751,7 +764,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
     </section>
 
     <section class="sec" id="queue-sec" hidden>
-      <div class="sechead"><h3><svg class="ico" aria-hidden="true"><use href="#i-tasks"/></svg> طابور المزامنة</h3><span class="pill mute">يُرسل عند عودة الاتصال</span></div>
+      <div class="sechead"><h3><svg class="ico" aria-hidden="true"><use href="#i-tasks"/></svg> طابور المزامنة</h3><span class="pill mute">يُرسل عند عودة الاتصال</span><button type="button" class="btn" id="net-sim" aria-pressed="false">محاكاة انقطاع الاتصال</button></div>
       <div class="panel" id="queue-list"></div>
     </section>
     <section class="sec" id="renew-sec">
@@ -773,7 +786,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
         <label>موعد التذكير <input type="date" id="r-date"></label>
         <div class="actions"><button type="submit" class="btn primary"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> أضف التذكير</button></div>
       </form>
-      <p class="meta">التذكيرات تبقى في هذه الصفحة فقط، ولا يُرسل منها أي إشعار.</p>
+      <p class="meta">التذكيرات تبقى على هذا الجهاز فقط، ولا يُرسل منها أي إشعار.</p>
     </section>
   </section>
 
@@ -960,13 +973,17 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
   <section id="v-newdoc" class="view" hidden>
     <a class="back" href="#cases">رجوع إلى القضايا</a>
     <h2><svg class="ico" aria-hidden="true"><use href="#i-documents"/></svg> إضافة مستند</h2>
-    <p class="lead">اختر القضية واكتب اسم الملف. يظهر الاسم في مستندات القضية. لا يُرفع الملف فعلياً في هذا النموذج.</p>
+    <p class="lead">اختر القضية، ثم أرفق ملفًا من جهازك أو اكتب اسم الملف. في نسخة العرض يُحفظ اسم الملف وحجمه وتاريخ إرفاقه على هذا الجهاز، ولا يُرفع الملف إلى سحابة.</p>
     <form id="f-newdoc" class="form" novalidate>
       <p class="err" role="alert" hidden></p>
       <label>القضية
         <select id="nd-case"></select>
       </label>
-      <label>اسم الملف <span class="hint">مثال: عقد الإيجار (نسخة تجريبية).pdf</span>
+      <label>إرفاق ملف <span class="hint">اختياري: ملف من جهازك، ويُحفظ اسمه وحجمه وتاريخه على هذا الجهاز فقط</span>
+        <input type="file" id="nd-file">
+      </label>
+      <p class="hint wide" id="nd-file-meta" role="status"></p>
+      <label>أو اسم الملف يدويًا <span class="hint">مثال: عقد الإيجار (نسخة تجريبية).pdf — املأه فقط إن لم ترفق ملفًا</span>
         <input id="nd-name" autocomplete="off" placeholder="اسم الملف مع امتداده">
       </label>
       <div class="actions">
@@ -1037,7 +1054,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
   <section id="v-svcform" class="view" hidden>
     <a class="back" href="#services">رجوع إلى الخدمات</a>
     <h2 id="svc-h2"><svg class="ico" aria-hidden="true"><use href="#i-services"/></svg> إضافة خدمة</h2>
-    <p class="lead">الأسماء والأسعار هنا تجريبية. التعديل يبقى في هذه الصفحة فقط.</p>
+    <p class="lead">الأسماء والأسعار هنا تجريبية. التعديل يبقى على هذا الجهاز فقط.</p>
     <form id="f-svc" class="form" novalidate>
       <p class="err" role="alert" hidden></p>
       <label>اسم الخدمة
@@ -1065,7 +1082,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
   <section id="v-intake" class="view" hidden>
     <a class="back" href="#services">رجوع إلى الخدمات</a>
     <h2><svg class="ico" aria-hidden="true"><use href="#i-client"/></svg> طلب استشارة</h2>
-    <p class="lead">نموذج تجريبي للعملاء الجدد. الطلب يصل إلى صندوق طلبات المدير في هذه الصفحة فقط، ولا يُرسل شيء إلى أي جهة.</p>
+    <p class="lead">نموذج تجريبي للعملاء الجدد. الطلب يصل إلى صندوق طلبات المدير على هذا الجهاز فقط، ولا يُرسل شيء إلى أي جهة.</p>
     <div class="thanks" id="intake-thanks" role="status" hidden>
       <strong>شكراً لك!</strong>
       <p>استلمنا طلبك (تجريبي). سيتواصل معك المكتب.</p>
@@ -1126,7 +1143,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
             <input type="password" id="u-pass" autocomplete="new-password" placeholder="4 أحرف على الأقل">
           </label>
           <div class="actions"><button type="submit" class="btn primary">أنشئ حساباً تجريبياً</button></div>
-          <p class="hint wide">الحساب وهمي ويبقى داخل هذه الصفحة فقط، ولا يُحفظ بعد إعادة التحميل.</p>
+          <p class="hint wide">الحساب وهمي ويبقى على هذا الجهاز فقط، ولا يُحفظ بعد إعادة التحميل.</p>
         </form>
       </div>
       <div>
@@ -1141,7 +1158,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
           <dl>
             <div><dt>الاسم</dt><dd>منى القحطاني (وهمية)</dd></div>
             <div><dt>الجوال</dt><dd>0000000000 (رقم تجريبي)</dd></div>
-            <div><dt>كلمة المرور</dt><dd>demo-1234 (كلمة وهمية للعرض)</dd></div>
+            <div><dt>كلمة المرور</dt><dd>غير مطلوبة — الدخول التجريبي بنقرة واحدة من الأزرار أعلاه</dd></div>
           </dl>
         </div>
       </div>
@@ -1348,7 +1365,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
   </div>
   <button type="button" class="plus-fab" id="plus-fab" aria-label="إضافة" aria-expanded="false" aria-controls="plus-menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button>
 </div>
-<a class="ai-fab" id="ai-fab" href="#assistant" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></svg><span>المساعد</span></a>
+<a class="ai-fab" id="ai-fab" href="#assistant" aria-label="المساعد القانوني التجريبي" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></svg><span>المساعد</span></a>
 
 
 <div id="toast" class="toast" role="status" hidden></div>
@@ -1775,7 +1792,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
   /* Offline: the netbar is shown to the lawyer only; it holds the simulated connection state */
   function renderNet() {
     var bar = $('#netbar');
-    bar.hidden = state.role !== 'lawyer';
+    bar.hidden = !(state.role === 'lawyer' && !online);
     bar.classList.toggle('off', !online);
     var pill = $('#net-pill');
     pill.textContent = online ? 'متصل' : 'غير متصل';
@@ -1786,6 +1803,11 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
     var t = $('#net-toggle');
     t.textContent = online ? 'حاكِ انقطاع الاتصال' : 'حاكِ عودة الاتصال';
     t.setAttribute('aria-pressed', String(!online));
+    var t2 = $('#net-sim');
+    if (t2) {
+      t2.textContent = online ? 'محاكاة انقطاع الاتصال' : 'محاكاة عودة الاتصال';
+      t2.setAttribute('aria-pressed', String(!online));
+    }
   }
   function goOnline() {
     online = true;
@@ -2036,6 +2058,20 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
     }).join('') : '<p class="none"><svg class="ico-xl" aria-hidden="true"><use href="#i-documents"/></svg>لا نتائج في النصوص التجريبية.</p>';
   }
 
+  function docName(d) { return (d && typeof d === 'object') ? String(d.name || 'ملف مرفق') : String(d); }
+  function fmtSize(n) {
+    n = +n || 0;
+    if (n < 1024) return n + ' بايت';
+    if (n < 1048576) return (n / 1024).toFixed(1).replace(/\.0$/, '') + ' كيلوبايت';
+    return (n / 1048576).toFixed(1).replace(/\.0$/, '') + ' ميجابايت';
+  }
+  function docMeta(d) {
+    if (!d || typeof d !== 'object') return '';
+    var bits = ['مرفق من الجهاز في نسخة العرض'];
+    if (d.size != null) bits.push(fmtSize(d.size));
+    if (d.date) { try { bits.push(fullDate(d.date) + (d.time ? '، ' + d.time : '')); } catch (e) {} }
+    return bits.join(' · ');
+  }
   function renderCase(no) {
     var box = $('#case-body');
     $('#share-case').innerHTML = '';
@@ -2059,7 +2095,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
     }).join('') + '</ol>';
 
     var docs = c.docs.length ? '<div class="panel">' + c.docs.map(function (d) {
-      return '<div class="row"><span class="docname">' + esc(d) + '</span></div>';
+      return '<div class="row"><span class="body"><span class="docname">' + esc(docName(d)) + '</span>' + (docMeta(d) ? '<span class="meta">' + esc(docMeta(d)) + '</span>' : '') + '</span></div>';
     }).join('') + '</div>' : '<p class="none"><svg class="ico-xl" aria-hidden="true"><use href="#i-documents"/></svg>لا توجد مستندات مسجلة.</p>';
 
     var statusSel = '<select id="case-status" aria-label="حالة القضية">' + STATUSES.map(function (s) {
@@ -2255,7 +2291,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
         c.tasks.push({ id: c.no + '-t' + (nextTask++), title: title, lawyer: who, due: due, done: false });
         if (who === ME) notify('lawyer', 'مهمة جديدة مسندة إليك', title + ' · القضية ' + c.no + '، موعدها ' + fullDate(due) + '.', 'auto');
       });
-      if (okTask) toast('أُضيفت المهمة إلى هذه القضية (في هذه الصفحة فقط).');
+      if (okTask) toast('أُضيفت المهمة إلى هذه القضية (على هذا الجهاز فقط).');
       renderCase(no);
     });
 
@@ -2434,7 +2470,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
       var okChat = queueOrRun('رسالة في محادثة ' + c.no, function () {
         c.chat.push({ from: 'staff', who: who, text: txt, date: TODAY });
       });
-      if (okChat) toast('أُضيفت الرسالة إلى محادثة القضية (في هذه الصفحة فقط).');
+      if (okChat) toast('أُضيفت الرسالة إلى محادثة القضية (على هذا الجهاز فقط).');
       renderCase(no);
     });
 
@@ -2503,7 +2539,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
       var okDraft = queueOrRun('مسودة في ' + c.no, function () {
         c.drafts.unshift({ title: title, text: txt, date: date });
       });
-      if (okDraft) toast('حُفظت المسودة في هذه القضية (في هذه الصفحة فقط).');
+      if (okDraft) toast('حُفظت المسودة في هذه القضية (على هذا الجهاز فقط).');
       renderCase(no);
     });
   }
@@ -2564,6 +2600,8 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
   function renderNewDoc(preNo) {
     var f = $('#f-newdoc');
     f.reset();
+    var fm = $('#nd-file-meta');
+    if (fm) fm.textContent = '';
     fillCaseSel($('#nd-case'), preNo);
     check(f, null, '');
   }
@@ -2881,7 +2919,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
       return '<li><time>' + shortDate(e.date) + '</time><span>' + esc(e.text) + '</span></li>';
     }).join('') + '</ol>';
     var docs = '<div class="panel">' + c.docs.map(function (d) {
-      return '<div class="row"><span class="docname">' + esc(d) + '</span><span class="pill mute">تجريبي</span></div>';
+      return '<div class="row"><span class="body"><span class="docname">' + esc(docName(d)) + '</span>' + (docMeta(d) ? '<span class="meta">' + esc(docMeta(d)) + '</span>' : '') + '</span><span class="pill mute">تجريبي</span></div>';
     }).join('') + '</div>';
     var mine = questions.filter(function (q) { return q.caseNo === c.no; });
     return '<section class="case-card" aria-labelledby="cc-' + i + '">' +
@@ -2891,16 +2929,16 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
       '<div class="nexthear"><span class="meta">الجلسة القادمة</span>' + nxHtml + '</div>' +
       '<h3 class="sub"><svg class="ico" aria-hidden="true"><use href="#i-cases"/></svg> المراحل: ما تم وما هو قادم</h3>' + stageList(c, true) +
       '<h3 class="sub"><svg class="ico" aria-hidden="true"><use href="#i-cases"/></svg> ما حدث في القضية</h3>' + histHtml +
-      '<h3 class="sub"><svg class="ico" aria-hidden="true"><use href="#i-documents"/></svg> المستندات التي رفعها المكتب (أسماء فقط)</h3>' + docs +
+      '<h3 class="sub"><svg class="ico" aria-hidden="true"><use href="#i-documents"/></svg> المستندات التي رفعها المكتب (نسخة عرض: على هذا الجهاز فقط)</h3>' + docs +
       '<div class="askrow"><button type="button" class="btn primary ask" data-i="' + i + '">أرسل سؤال للمكتب</button></div>' +
       '<form class="form qform" data-i="' + i + '" hidden novalidate>' +
         '<p class="err" role="alert" hidden></p>' +
         '<label class="wide">سؤالك للمكتب<textarea></textarea></label>' +
         '<div class="actions"><button type="submit" class="btn primary"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> إضافة السؤال</button><button type="button" class="btn cancel">إلغاء</button></div>' +
-        '<p class="hint wide">يبقى السؤال في هذه الصفحة فقط، ولا يصل إلى المكتب في هذا النموذج.</p>' +
+        '<p class="hint wide">يبقى السؤال على هذا الجهاز فقط، ولا يصل إلى المكتب في هذا النموذج.</p>' +
       '</form>' +
       (mine.length ? '<h3 class="sub"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg> أسئلتي في هذه القضية</h3><div class="panel">' + mine.map(function (q) {
-        return '<div class="row"><span class="body"><span class="ttl">' + esc(q.text) + '</span><span class="meta">' + esc(fullDate(q.date)) + ' · مسجّل في هذه الصفحة فقط</span></span></div>';
+        return '<div class="row"><span class="body"><span class="ttl">' + esc(q.text) + '</span><span class="meta">' + esc(fullDate(q.date)) + ' · مسجّل على هذا الجهاز فقط</span></span></div>';
       }).join('') + '</div>' : '') +
       '<h3 class="sub"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg> محادثة القضية مع المكتب</h3>' +
       '<div id="cchat-' + i + '">' + chatBubbles(c) + '</div>' +
@@ -2908,7 +2946,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
         '<p class="err" role="alert" hidden></p>' +
         '<label class="wide">رسالتك للمكتب<textarea></textarea></label>' +
         '<div class="actions"><button type="submit" class="btn primary">أرسل في المحادثة</button></div>' +
-        '<p class="hint wide">تُضاف الرسالة إلى محادثة القضية التجريبية في هذه الصفحة فقط.</p>' +
+        '<p class="hint wide">تُضاف الرسالة إلى محادثة القضية التجريبية على هذا الجهاز فقط.</p>' +
       '</form>' +
       (c.status === 'مغلقة' ? ratingHtml(c, i) : '') +
       '</section>';
@@ -2932,7 +2970,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
         '<fieldset class="stars-fs wide"><legend>عدد النجوم (من 1 إلى 5)</legend><div class="stars">' + radios + '</div></fieldset>' +
         '<label class="wide">تعليق (اختياري)<textarea></textarea></label>' +
         '<div class="actions"><button type="submit" class="btn primary">أرسل التقييم</button></div>' +
-        '<p class="hint wide">التقييم تجريبي، ويُحفظ في هذه الصفحة فقط.</p>' +
+        '<p class="hint wide">التقييم تجريبي، ويُحفظ على هذا الجهاز فقط.</p>' +
       '</form>';
   }
 
@@ -2976,7 +3014,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
           return;
         }
         questions.push({ caseNo: c.no, text: txt, date: TODAY });
-        toast('أُضيف سؤالك إلى هذه الصفحة فقط. لم يصل إلى المكتب في النموذج.');
+        toast('أُضيف سؤالك على هذا الجهاز فقط. لم يصل إلى المكتب في هذا النموذج.');
         renderClient();
       });
     });
@@ -2990,7 +3028,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
         var txt = ta.value.trim();
         if (!txt) { check(f, ta, 'اكتب رسالتك أولاً.'); return; }
         c.chat.push({ from: 'client', who: DEMO.name, text: txt, date: TODAY });
-        toast('أُضيفت رسالتك إلى محادثة القضية (في هذه الصفحة فقط).');
+        toast('أُضيفت رسالتك إلى محادثة القضية (على هذا الجهاز فقط).');
         renderClient();
       });
     });
@@ -3004,7 +3042,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
         if (!picked) { check(f, null, 'اختر عدد النجوم أولاً.'); return; }
         var txt = f.querySelector('textarea').value.trim();
         c.rating = { stars: +picked.value, text: txt, date: TODAY };
-        toast('شكراً، حُفظ تقييمك في هذه الصفحة فقط.');
+        toast('شكراً، حُفظ تقييمك على هذا الجهاز فقط.');
         renderClient();
       });
     });
@@ -3125,7 +3163,7 @@ table.ledger caption { text-align: start; font-weight: 700; padding: 0 0 8px; }
     newAcc = { name: nm, phone: ph };
     state.signedIn = true;
     setRole('client');
-    toast('أُنشئ حساب تجريبي داخل هذه الصفحة فقط.');
+    toast('أُنشئ حساب تجريبي على هذا الجهاز فقط.');
     go('#client');
   });
 
@@ -3978,7 +4016,10 @@ var LAWS = [
     renderTop();
     updatePlus(name);
     setNavH();
-    $('#rolenote').textContent = ROLE_NOTE[state.role] + ' ' + whoText();
+    var roleNoteEl = $('#rolenote');
+    roleNoteEl.textContent = ROLE_NOTE[state.role] + ' ' + whoText();
+    roleNoteEl.hidden = name !== 'today';
+    saveDemoState();
     /* A repaint after an in-page action keeps the scroll position; a real navigation starts at the top */
     if (keep !== true) window.scrollTo(0, 0);
   }
@@ -4082,6 +4123,7 @@ var LAWS = [
   function toast(msg) {
     var t = $('#toast');
     t.textContent = msg; t.hidden = false;
+    saveDemoState();
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.hidden = true; }, 3800);
   }
@@ -4115,11 +4157,11 @@ var LAWS = [
     if (date) {
       hearings.push({ id: nextId++, date: date, time: time, kind: 'جلسة', caseNo: no, note: 'أول جلسة', remind: 'قبل يوم' });
     }
-    notify('manager', 'قضية جديدة', 'أُضيفت القضية ' + no + ' إلى المكتب (في هذه الصفحة فقط).', 'auto');
+    notify('manager', 'قضية جديدة', 'أُضيفت القضية ' + no + ' إلى المكتب (على هذا الجهاز فقط).', 'auto');
     if (cases[0].lawyer === ME) notify('lawyer', 'قضية جديدة مسندة إليك', 'أُسندت إليك القضية ' + no + '.', 'auto');
     state.q = ''; state.status = 'all'; state.lawyer = 'all';
     $('#q').value = ''; $('#f-status').value = 'all'; $('#f-lawyer').value = 'all';
-    toast('أُضيفت القضية ' + no + ' إلى القائمة (في هذه الصفحة فقط).');
+    toast('أُضيفت القضية ' + no + ' إلى القائمة (على هذا الجهاز فقط).');
     go('#cases');
   });
 
@@ -4145,7 +4187,7 @@ var LAWS = [
     if (c.lawyer === ME) notify('lawyer', 'موعد جديد في جدولك', kind + ' بتاريخ ' + fullDate(date) + ' في القضية ' + no + '.', 'auto');
     if (c.owner === DEMO.key) notify('client', 'موعد جديد في قضيتك', 'أُضيف موعد جديد بتاريخ ' + fullDate(date) + '. التفاصيل في صفحة قضيتي.', 'auto');
     toast(diff(date) <= 13
-      ? 'أُضيف الموعد إلى قائمة الجلسات (في هذه الصفحة فقط).'
+      ? 'أُضيف الموعد إلى قائمة الجلسات (على هذا الجهاز فقط).'
       : 'أُضيف الموعد إلى القضية. تاريخه خارج الأيام الـ14 القادمة.');
     go('#hearings');
   });
@@ -4169,23 +4211,36 @@ var LAWS = [
       c.tasks.push({ id: c.no + '-t' + (nextTask++), title: title, lawyer: who, due: due, done: false });
       if (who === ME) notify('lawyer', 'مهمة جديدة مسندة إليك', title + ' · القضية ' + c.no + '، موعدها ' + fullDate(due) + '.', 'auto');
     });
-    if (okTask) toast('أُضيفت المهمة إلى مهام القضية (في هذه الصفحة فقط).');
+    if (okTask) toast('أُضيفت المهمة إلى مهام القضية (على هذا الجهاز فقط).');
     go('#case/' + enc(no));
   });
 
-  /* Save a new document name into the chosen case's document list */
+  /* When a real file is chosen in the demo, show its name and size before saving */
+  $('#nd-file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    var out = $('#nd-file-meta');
+    if (out) out.textContent = f ? ('الملف المختار: ' + f.name + ' · ' + fmtSize(f.size)) : '';
+  });
+
+  /* Save a new document (typed name, or a real file chosen on this device) into the case list */
   $('#f-newdoc').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = this;
     var no = $('#nd-case').value;
     var name = $('#nd-name').value.trim();
+    var file = $('#nd-file').files && $('#nd-file').files[0];
     var c = caseByNo(no);
     var msg = '', field = null;
     if (!c || !canSee(c)) { msg = 'اختر قضية من القائمة.'; field = $('#nd-case'); }
-    else if (!name) { msg = 'اكتب اسم الملف.'; field = $('#nd-name'); }
+    else if (!file && !name) { msg = 'اختر ملفًا من جهازك أو اكتب اسم الملف.'; field = $('#nd-name'); }
     if (!check(f, field, msg)) return;
-    c.docs.push(name);
-    toast('أُضيف المستند إلى مستندات القضية (في هذه الصفحة فقط).');
+    if (file) {
+      c.docs.push({ name: file.name, size: file.size, date: TODAY, time: nowLabel(), attached: true });
+      toast('أُرفق الملف وسُجل في مستندات القضية على هذا الجهاز. لم يُرفع إلى سحابة في نسخة العرض.');
+    } else {
+      c.docs.push(name);
+      toast('أُضيف المستند إلى مستندات القضية على هذا الجهاز فقط.');
+    }
     go('#case/' + enc(no));
   });
 
@@ -4212,7 +4267,7 @@ var LAWS = [
     } else {
       services.push({ id: nextSvc++, name: name, desc: desc, min: +mn, max: +mx, docs: docs });
     }
-    toast('حُفظت الخدمة (في هذه الصفحة فقط).');
+    toast('حُفظت الخدمة (على هذا الجهاز فقط).');
     go('#services');
   });
 
@@ -4239,7 +4294,7 @@ var LAWS = [
 
   var ROLE_NOTE = {
     lawyer: 'عرض المحامي: تظهر قضايا ريم الزهراني وجلساتها وتقاريرها فقط. الخدمات تظهر للجميع.',
-    manager: 'عرض المدير: تظهر كل القضايا وكل المحامين. يمكنه إضافة الخدمات وتعديلها في هذه الصفحة فقط.',
+    manager: 'عرض المدير: تظهر كل القضايا وكل المحامين. يمكنه إضافة الخدمات وتعديلها على هذا الجهاز فقط.',
     client: 'عرض العميل: تظهر قضيتك وحدها بعد الدخول بالحساب التجريبي، وتظهر الخدمات. لا ترى قضايا غيرك ولا الملاحظات الداخلية.'
   };
   function setRole(r) {
@@ -4279,30 +4334,99 @@ var LAWS = [
     renderNotes();
   });
 
+  /* Demo persistence on this device only: work added in the demo survives reopening on the same
+     device/browser. Nothing is sent anywhere; there is still no server, account or cloud sync. */
+  var DEMO_KEY = 'hyv-law-demo-v2';
+  function saveDemoState() {
+    try {
+      localStorage.setItem(DEMO_KEY, JSON.stringify({
+        v: 2, savedAt: new Date().toISOString(),
+        cases: cases, hearings: hearings, services: services, leads: leads, reminders: reminders,
+        contracts: contracts, questions: questions, att: att, rtasks: rtasks, staffDays: staffDays,
+        leaves: leaves, notes: notes, notifOn: notifOn, paidMap: paidMap, LEDGER: LEDGER,
+        state: state, newAcc: newAcc, outOffice: outOffice, alerted: alerted,
+        nextLead: nextLead, nextRem: nextRem, nextTask: nextTask, nextId: nextId,
+        nextSvc: nextSvc, nextRT: nextRT, noteId: noteId
+      }));
+    } catch (e) { /* Storage unavailable or full: the demo keeps working in memory only. */ }
+  }
+  function loadDemoState() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(DEMO_KEY) || 'null'); } catch (e) { d = null; }
+    if (!d || d.v !== 2) return;
+    var lc = (Array.isArray(d.cases) ? d.cases : []).filter(function (c) { return c && typeof c.no === 'string'; }).map(function (c) {
+      c.events = Array.isArray(c.events) ? c.events : [];
+      c.tasks = Array.isArray(c.tasks) ? c.tasks : [];
+      c.notes = Array.isArray(c.notes) ? c.notes : [];
+      c.entries = Array.isArray(c.entries) ? c.entries : [];
+      c.docs = Array.isArray(c.docs) ? c.docs : [];
+      c.chat = Array.isArray(c.chat) ? c.chat : [];
+      c.meetings = Array.isArray(c.meetings) ? c.meetings : [];
+      c.drafts = Array.isArray(c.drafts) ? c.drafts : [];
+      if (!Array.isArray(c.shown)) c.shown = STAGES.map(function () { return true; });
+      return c;
+    });
+    if (lc.length) cases = lc;
+    if (Array.isArray(d.hearings) && d.hearings.length) hearings = d.hearings;
+    if (Array.isArray(d.services) && d.services.length) services = d.services;
+    if (Array.isArray(d.leads)) leads = d.leads;
+    if (Array.isArray(d.reminders)) reminders = d.reminders;
+    if (Array.isArray(d.contracts) && d.contracts.length) contracts = d.contracts;
+    if (Array.isArray(d.questions)) questions = d.questions;
+    if (Array.isArray(d.att) && d.att.length) att = d.att;
+    if (Array.isArray(d.rtasks)) rtasks = d.rtasks;
+    if (Array.isArray(d.staffDays)) staffDays = d.staffDays;
+    if (Array.isArray(d.leaves)) leaves = d.leaves;
+    if (Array.isArray(d.notes)) notes = d.notes;
+    if (Array.isArray(d.LEDGER) && d.LEDGER.length) LEDGER = d.LEDGER;
+    if (d.notifOn && typeof d.notifOn === 'object') notifOn = d.notifOn;
+    if (d.paidMap && typeof d.paidMap === 'object') paidMap = d.paidMap;
+    if (d.state && typeof d.state === 'object') state = d.state;
+    if ('newAcc' in d) newAcc = d.newAcc;
+    if (typeof d.outOffice === 'boolean') outOffice = d.outOffice;
+    if (d.alerted && typeof d.alerted === 'object') alerted = d.alerted;
+    if (typeof d.nextLead === 'number') nextLead = d.nextLead;
+    if (typeof d.nextRem === 'number') nextRem = d.nextRem;
+    if (typeof d.nextTask === 'number') nextTask = d.nextTask;
+    if (typeof d.nextId === 'number') nextId = d.nextId;
+    if (typeof d.nextSvc === 'number') nextSvc = d.nextSvc;
+    if (typeof d.nextRT === 'number') nextRT = d.nextRT;
+    if (typeof d.noteId === 'number') noteId = d.noteId;
+  }
+
   /* Start */
+  loadDemoState();
   fillSelect($('#f-status'), [['all', 'كل الحالات']].concat(STATUSES), 'all');
   fillSelect($('#f-lawyer'), [['all', 'كل المحامين']].concat(LAWYERS), 'all');
   $('#f-lawyer-wrap').hidden = true;
   $('#rolenote').textContent = ROLE_NOTE.lawyer;
   window.addEventListener('hashchange', route);
   $('#dq').addEventListener('input', renderDocSearch);
-  $('#net-toggle').addEventListener('click', function () {
+  function toggleNet() {
     if (online) {
-      /* Going offline only changes the badge and the queue; the screen stays as it is */
       online = false;
       renderNet();
       renderQueue();
-      toast('أنت الآن غير متصل. الإجراءات تُضاف إلى طابور المزامنة.');
+      toast('أنت الآن غير متصل (محاكاة). الإجراءات تُضاف إلى طابور المزامنة في «اليوم».');
     } else {
       goOnline();
     }
-  });
+  }
+  $('#net-toggle').addEventListener('click', toggleNet);
+  $('#net-sim').addEventListener('click', toggleNet);
   /* Live clock for the running timer */
   setInterval(function () {
     if (!running) return;
     var el = $('#tm-out');
     if (el) el.textContent = hms(Math.floor((Date.now() - running.start) / 1000));
   }, 1000);
+  try { if (sessionStorage.getItem('hyv-law-sample-hidden') === '1') $('#sample-bar').hidden = true; } catch (e) {}
+  $('#sample-x').addEventListener('click', function () {
+    $('#sample-bar').hidden = true;
+    try { sessionStorage.setItem('hyv-law-sample-hidden', '1'); } catch (e) {}
+  });
+  window.addEventListener('beforeunload', saveDemoState);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveDemoState(); });
   checkAlerts();
   route();
 })();
